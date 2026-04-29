@@ -3,7 +3,6 @@
 Un site web élégant et kawaii dédié à la découverte et la consultation de mangas. Avec son design moderne et ses animations fluides, SAKURA MANGA offre une expérience utilisateur immersive et agréable.
 
 ![Version](https://img.shields.io/badge/version-1.0.0-pink)
-![License](https://img.shields.io/badge/license-MIT-pink)
 ![HTML5](https://img.shields.io/badge/HTML5-%23E34F26.svg?style=flat&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-%231572B6.svg?style=flat&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-%23323330.svg?style=flat&logo=javascript&logoColor=%23F7DF1E)
