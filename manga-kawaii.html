@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAKURA MANGA — 桜漫画</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;700;900&family=Pacifico&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --lavender: #FDC9DA;
+      --misty:    #E9EDF6;
+      --pink:     #FDBFD3;
+      --blush:    #FFCFE2;
+      --petal:    #FDEEF5;
+      --deep:     #e8a0bd;
+      --text:     #7a5c6e;
+      --textsoft: #b896aa;
+      --white:    #ffffff;
+      --shadow:   rgba(253,191,211,0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: var(--petal); }
+
+    body {
+      background: var(--petal);
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── SPARKLE BG ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(253,201,218,0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(253,191,211,0.25) 0%, transparent 50%),
+        radial-gradient(circle at 60% 10%, rgba(233,237,246,0.4) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed;
+      width: 18px; height: 18px;
+      background: var(--pink);
+      border: 2px solid var(--white);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px var(--shadow);
+      transition: width 0.25s, height 0.25s, background 0.25s;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 2px solid var(--pink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      opacity: 0.5;
+      transition: left 0.15s ease, top 0.15s ease, width 0.3s, height 0.3s;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 40px;
+      background: rgba(253,238,245,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--pink);
+    }
+
+    .nav-logo {
+      font-family: 'Pacifico', cursive;
+      font-size: 22px;
+      color: var(--deep);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-logo .kanji {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 14px;
+      color: var(--textsoft);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--textsoft);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '✿';
+      position: absolute;
+      bottom: -14px; left: 50%;
+      transform: translateX(-50%) scale(0);
+      font-size: 10px;
+      color: var(--pink);
+      transition: transform 0.2s;
+    }
+    .nav-links a:hover { color: var(--deep); }
+    .nav-links a:hover::after { transform: translateX(-50%) scale(1); }
+
+    .nav-burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: none;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .nav-burger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--deep);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--pink);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px var(--shadow);
+      opacity: 0;
+      animation: popIn 0.6s 0.3s cubic-bezier(.36,.07,.19,.97) forwards;
+    }
+
+    .hero-title {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(42px, 8vw, 96px);
+      color: var(--deep);
+      line-height: 1.1;
+      text-shadow: 3px 3px 0 rgba(253,191,211,0.5);
+      opacity: 0;
+      animation: floatIn 0.9s 0.5s ease forwards;
+    }
+
+    .hero-title .alt { color: var(--lavender); }
+
+    .hero-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 18px;
+      color: var(--textsoft);
+      margin-top: 12px;
+      letter-spacing: 0.2em;
+      opacity: 0;
+      animation: floatIn 0.7s 0.8s ease forwards;
+    }
+
+    .hero-desc {
+      max-width: 500px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--textsoft);
+      margin: 20px auto 0;
+      opacity: 0;
+      animation: floatIn 0.7s 1s ease forwards;
+    }
+
+    .hero-btn {
+      display: inline-block;
+      margin-top: 36px;
+      padding: 14px 40px;
+      background: linear-gradient(135deg, var(--pink), var(--lavender));
+      color: var(--white);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 8px 24px var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+      opacity: 0;
+      animation: floatIn 0.7s 1.2s ease forwards;
+      cursor: none;
+    }
+    .hero-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px var(--shadow);
+    }
+
+    /* Floating deco */
+    .deco {
+      position: absolute;
+      pointer-events: none;
+      font-size: 24px;
+      animation: float 4s ease-in-out infinite;
+      opacity: 0.55;
+    }
+    .deco-1 { top: 15%; left: 8%;  font-size: 28px; animation-delay: 0s; }
+    .deco-2 { top: 25%; right: 6%; font-size: 20px; animation-delay: 1s; }
+    .deco-3 { bottom: 20%; left: 5%; font-size: 22px; animation-delay: 2s; }
+    .deco-4 { bottom: 30%; right: 8%; font-size: 18px; animation-delay: 0.5s; }
+    .deco-5 { top: 50%; left: 3%;  font-size: 16px; animation-delay: 1.5s; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden;
+      background: var(--pink);
+      border-top: 2px solid var(--white);
+      border-bottom: 2px solid var(--white);
+      padding: 12px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 16s linear infinite;
+    }
+
+    .marquee-item {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--white);
+      padding: 0 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .marquee-item::after { content: '✿'; font-size: 10px; }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── SECTION WRAPPER ── */
+    section { position: relative; z-index: 1; }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-head h2 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(28px, 5vw, 52px);
+      color: var(--deep);
+      text-shadow: 2px 2px 0 rgba(253,191,211,0.4);
+    }
+
+    .section-head .sub {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 13px;
+      color: var(--textsoft);
+      margin-top: 8px;
+      letter-spacing: 0.2em;
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: var(--misty);
+      color: var(--textsoft);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    /* ── CATALOGUE ── */
+    .catalogue {
+      padding: 80px 40px;
+    }
+
+    /* Loading state */
+    .loading-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .skeleton {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--misty);
+      animation: shimmer 1.5s infinite;
+    }
+
+    .skeleton-cover {
+      aspect-ratio: 3/4;
+      background: linear-gradient(90deg, var(--misty) 25%, var(--petal) 50%, var(--misty) 75%);
+      background-size: 200% 100%;
+      animation: shimmerBg 1.5s infinite;
+    }
+
+    .skeleton-text {
+      padding: 12px;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blush) 25%, var(--petal) 50%, var(--blush) 75%);
+      background-size: 200% 100%;
+      animation: shimmerBg 1.5s infinite;
+      margin-bottom: 8px;
+    }
+    .skeleton-line.short { width: 60%; }
+
+    @keyframes shimmerBg {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Manga grid */
+    #manga-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .manga-card {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--white);
+      box-shadow: 0 8px 24px rgba(253,191,211,0.25);
+      transition: transform 0.3s cubic-bezier(.16,1,.3,1), box-shadow 0.3s;
+      cursor: none;
+      position: relative;
+    }
+    .manga-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 48px rgba(253,191,211,0.45);
+    }
+
+    .manga-cover {
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      position: relative;
+      background: var(--misty);
+    }
+
+    .manga-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s cubic-bezier(.16,1,.3,1);
+    }
+    .manga-card:hover .manga-cover img { transform: scale(1.06); }
+
+    .manga-cover-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(253,191,211,0.85) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+    }
+    .manga-card:hover .manga-cover-overlay { opacity: 1; }
+
+    .manga-read-btn {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--white);
+      background: var(--deep);
+      border-radius: 999px;
+      padding: 6px 18px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .manga-score-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      background: var(--white);
+      color: var(--deep);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .manga-info {
+      padding: 14px 16px 16px;
+    }
+
+    .manga-title {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .manga-genre {
+      font-size: 11px;
+      color: var(--textsoft);
+      letter-spacing: 0.05em;
+    }
+
+    .manga-type-pill {
+      display: inline-block;
+      background: var(--petal);
+      color: var(--deep);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    /* Error */
+    .manga-error {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px;
+      color: var(--textsoft);
+    }
+    .manga-error p { font-size: 15px; margin-top: 8px; }
+
+    /* ── SPOTLIGHT ── */
+    .spotlight {
+      padding: 80px 40px;
+      background: linear-gradient(135deg, var(--misty) 0%, var(--petal) 100%);
+      border-top: 2px solid var(--pink);
+      border-bottom: 2px solid var(--pink);
+    }
+
+    .spotlight-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .spotlight-card {
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(253,191,211,0.5), 0 0 0 4px var(--white);
+    }
+
+    .spotlight-card img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+    }
+
+    .spotlight-card .placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(160deg, var(--lavender), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 48px;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .spotlight-content h3 {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 13px;
+      color: var(--pink);
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+    }
+
+    .spotlight-content h2 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(28px, 4vw, 48px);
+      color: var(--deep);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .spotlight-content p {
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--textsoft);
+      margin-bottom: 28px;
+    }
+
+    .spotlight-stats {
+      display: flex;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+
+    .stat-val {
+      font-family: 'Pacifico', cursive;
+      font-size: 28px;
+      color: var(--deep);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--textsoft);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── GENRES ── */
+    .genres {
+      padding: 80px 40px;
+    }
+
+    .genres-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .genre-card {
+      padding: 32px 24px;
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(253,191,211,0.2);
+      transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .genre-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(253,191,211,0.4);
+      background: var(--petal);
+    }
+
+    .genre-emoji { font-size: 32px; margin-bottom: 12px; }
+
+    .genre-name {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .genre-jp-small {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 12px;
+      color: var(--textsoft);
+      margin-bottom: 10px;
+    }
+
+    .genre-count {
+      font-size: 12px;
+      color: var(--textsoft);
+    }
+
+    .genre-card-bg {
+      position: absolute;
+      right: -10px; bottom: -10px;
+      font-family: 'Noto Serif JP', serif;
+      font-size: 70px;
+      color: rgba(253,191,211,0.12);
+      pointer-events: none;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      padding: 80px 40px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--lavender) 0%, var(--pink) 100%);
+    }
+
+    .cta h2 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(28px, 5vw, 60px);
+      color: var(--white);
+      text-shadow: 2px 4px 0 rgba(0,0,0,0.08);
+      margin-bottom: 12px;
+    }
+
+    .cta p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 36px;
+    }
+
+    .cta-form {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .cta-input {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 999px 0 0 999px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      background: var(--white);
+    }
+
+    .cta-submit {
+      padding: 14px 28px;
+      background: var(--deep);
+      color: var(--white);
+      border: none;
+      border-radius: 0 999px 999px 0;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: none;
+      transition: background 0.2s;
+    }
+    .cta-submit:hover { background: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--white);
+      border-top: 2px solid var(--pink);
+      padding: 32px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-logo {
+      font-family: 'Pacifico', cursive;
+      font-size: 22px;
+      color: var(--deep);
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--textsoft);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--textsoft);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--deep); }
+
+    /* ── KEYFRAMES ── */
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0.7) rotate(-4deg); }
+      70%  { transform: scale(1.1) rotate(1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    /* ═══════════════════════════════════
+       MOBILE RESPONSIVE
+    ═══════════════════════════════════ */
+    @media (max-width: 1024px) {
+      #manga-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .loading-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .spotlight-inner { grid-template-columns: 200px 1fr; gap: 40px; }
+    }
+
+    @media (max-width: 768px) {
+      body { cursor: auto; }
+      #cursor, #cursor-ring { display: none; }
+
+      nav { padding: 14px 20px; }
+
+      .nav-links { display: none; }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 64px; left: 0; right: 0;
+        background: rgba(253,238,245,0.97);
+        backdrop-filter: blur(16px);
+        border-bottom: 2px solid var(--pink);
+        padding: 20px 24px;
+        gap: 16px;
+        z-index: 100;
+      }
+      .nav-burger { display: flex; }
+
+      .hero { padding: 90px 20px 50px; }
+      .hero-title { font-size: 40px; }
+
+      #manga-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .loading-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+      .catalogue { padding: 60px 20px; }
+      .genres { padding: 60px 20px; }
+      .spotlight { padding: 60px 20px; }
+      .cta { padding: 60px 20px; }
+
+      .genres-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+      .spotlight-inner {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        text-align: center;
+      }
+
+      .spotlight-card { max-width: 220px; margin: 0 auto; }
+
+      .spotlight-stats { justify-content: center; }
+
+      .cta-form { flex-direction: column; gap: 12px; }
+      .cta-input { border-radius: 999px; padding: 14px 20px; }
+      .cta-submit { border-radius: 999px; padding: 14px 20px; }
+
+      footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+      .footer-links { justify-content: center; }
+    }
+
+    @media (max-width: 480px) {
+      #manga-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .genres-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .genre-card { padding: 20px 16px; }
+      .nav-logo .kanji { display: none; }
+    }
+  </style>
+</head>
+<body data-scroll-container>
+
+  <!-- CURSOR (desktop only) -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">
+      🌸 Sakura Manga
+      <span class="kanji">桜漫画</span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#">Catalogue</a></li>
+      <li><a href="#">Genres</a></li>
+      <li><a href="#">Nouveautés</a></li>
+      <li><a href="#">Mon espace</a></li>
+    </ul>
+    <button class="nav-burger" id="burger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero" data-scroll-section>
+    <span class="deco deco-1">🌸</span>
+    <span class="deco deco-2">⭐</span>
+    <span class="deco deco-3">🌷</span>
+    <span class="deco deco-4">✨</span>
+    <span class="deco deco-5">🍑</span>
+
+    <span class="hero-tag">✿ Saison Printemps 2026</span>
+    <h1 class="hero-title">
+      Découvre<br/>
+      <span class="alt">tes mangas</span><br/>
+      préférés 🌸
+    </h1>
+    <p class="hero-jp">桜の漫画の世界へようこそ</p>
+    <p class="hero-desc">Des milliers de mangas sélectionnés avec amour. Shōnen, shōjo, seinen — toute la magie de la BD japonaise dans une interface douce comme un pétale.</p>
+    <a class="hero-btn" href="#">Commencer la lecture ✿</a>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap" data-scroll-section>
+    <div class="marquee-track">
+      <span class="marquee-item">One Piece</span>
+      <span class="marquee-item">Jujutsu Kaisen</span>
+      <span class="marquee-item">Spy × Family</span>
+      <span class="marquee-item">Demon Slayer</span>
+      <span class="marquee-item">Fruits Basket</span>
+      <span class="marquee-item">Yotsuba&!</span>
+      <span class="marquee-item">Cardcaptor Sakura</span>
+      <span class="marquee-item">Your Lie in April</span>
+      <span class="marquee-item">One Piece</span>
+      <span class="marquee-item">Jujutsu Kaisen</span>
+      <span class="marquee-item">Spy × Family</span>
+      <span class="marquee-item">Demon Slayer</span>
+      <span class="marquee-item">Fruits Basket</span>
+      <span class="marquee-item">Yotsuba&!</span>
+      <span class="marquee-item">Cardcaptor Sakura</span>
+      <span class="marquee-item">Your Lie in April</span>
+    </div>
+  </div>
+
+  <!-- ══ CATALOGUE ══ -->
+  <section class="catalogue" data-scroll-section>
+    <div class="section-head" data-scroll data-scroll-speed="0.5">
+      <span class="section-tag">✿ Top mangas</span>
+      <h2>Catalogue 人気作品</h2>
+      <p class="sub">Les mangas les plus adorés du moment</p>
+    </div>
+
+    <!-- Loading skeletons -->
+    <div class="loading-grid" id="loading-grid">
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton"><div class="skeleton-cover"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+    </div>
+
+    <div id="manga-grid" style="display:none;"></div>
+  </section>
+
+  <!-- ══ SPOTLIGHT ══ -->
+  <section class="spotlight" data-scroll-section id="spotlight-section">
+    <div class="spotlight-inner">
+      <div class="spotlight-card" data-scroll data-scroll-speed="-0.5" id="spotlight-cover">
+        <div class="placeholder">桜</div>
+      </div>
+      <div class="spotlight-content" data-scroll data-scroll-speed="0.3">
+        <h3>— ✿ Coup de cœur du moment</h3>
+        <h2 id="spotlight-title">Chargement...</h2>
+        <p id="spotlight-desc">Découvrez notre sélection du moment, un manga inoubliable qui a conquis des millions de lecteurs à travers le monde.</p>
+        <div class="spotlight-stats">
+          <div>
+            <div class="stat-val" id="spotlight-score">–</div>
+            <div class="stat-lbl">Score</div>
+          </div>
+          <div>
+            <div class="stat-val" id="spotlight-rank">#–</div>
+            <div class="stat-lbl">Classement</div>
+          </div>
+          <div>
+            <div class="stat-val" id="spotlight-vols">–</div>
+            <div class="stat-lbl">Volumes</div>
+          </div>
+        </div>
+        <a class="hero-btn" href="#" style="opacity:1;animation:none;">Lire maintenant ✿</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ GENRES ══ -->
+  <section class="genres" data-scroll-section>
+    <div class="section-head" data-scroll data-scroll-speed="0.5">
+      <span class="section-tag">✿ Explorer</span>
+      <h2>Genres ジャンル</h2>
+      <p class="sub">Trouve ton style préféré</p>
+    </div>
+    <div class="genres-grid">
+      <div class="genre-card" data-scroll data-scroll-speed="-0.3">
+        <div class="genre-emoji">⚔️</div>
+        <div class="genre-name">Shōnen</div>
+        <div class="genre-jp-small">少年</div>
+        <div class="genre-count">1 240 titres</div>
+        <div class="genre-card-bg">少</div>
+      </div>
+      <div class="genre-card" data-scroll data-scroll-speed="0.4">
+        <div class="genre-emoji">🌸</div>
+        <div class="genre-name">Shōjo</div>
+        <div class="genre-jp-small">少女</div>
+        <div class="genre-count">894 titres</div>
+        <div class="genre-card-bg">女</div>
+      </div>
+      <div class="genre-card" data-scroll data-scroll-speed="-0.2">
+        <div class="genre-emoji">🌙</div>
+        <div class="genre-name">Seinen</div>
+        <div class="genre-jp-small">青年</div>
+        <div class="genre-count">1 560 titres</div>
+        <div class="genre-card-bg">青</div>
+      </div>
+      <div class="genre-card" data-scroll data-scroll-speed="0.5">
+        <div class="genre-emoji">💕</div>
+        <div class="genre-name">Josei</div>
+        <div class="genre-jp-small">女性</div>
+        <div class="genre-count">432 titres</div>
+        <div class="genre-card-bg">性</div>
+      </div>
+      <div class="genre-card" data-scroll data-scroll-speed="-0.4">
+        <div class="genre-emoji">🌍</div>
+        <div class="genre-name">Isekai</div>
+        <div class="genre-jp-small">異世界</div>
+        <div class="genre-count">780 titres</div>
+        <div class="genre-card-bg">界</div>
+      </div>
+      <div class="genre-card" data-scroll data-scroll-speed="0.3">
+        <div class="genre-emoji">⚽</div>
+        <div class="genre-name">Sports</div>
+        <div class="genre-jp-small">スポーツ</div>
+        <div class="genre-count">316 titres</div>
+        <div class="genre-card-bg">球</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ CTA ══ -->
+  <section class="cta" data-scroll-section>
+    <h2 data-scroll data-scroll-speed="-0.5">Ne manque rien 🌸</h2>
+    <p>Reçois les nouveautés directement dans ta boîte mail</p>
+    <div class="cta-form">
+      <input class="cta-input" type="email" placeholder="ton@email.com" />
+      <button class="cta-submit">S'abonner ✿</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer data-scroll-section>
+    <div class="footer-logo">🌸 Sakura Manga</div>
+    <div class="footer-copy">© 2026 Sakura Manga — 桜漫画 — Fait avec amour 💕</div>
+    <div class="footer-links">
+      <a href="#">Twitter</a>
+      <a href="#">Discord</a>
+      <a href="#">Instagram</a>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.js"></script>
+  <script>
+    // ── Locomotive Scroll ──
+    let locomotiveScroll;
+    function initLocomotiveScroll() {
+      if (locomotiveScroll) locomotiveScroll.destroy();
+      locomotiveScroll = new LocomotiveScroll({
+        el: document.querySelector('[data-scroll-container]'),
+        smooth: window.innerWidth > 768,
+        multiplier: 0.9,
+        lerp: 0.08,
+      });
+    }
+    initLocomotiveScroll();
+
+    // ── Burger menu (mobile) ──
+    const burger = document.getElementById('burger');
+    const navLinks = document.getElementById('nav-links');
+    burger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    // ── Custom Cursor (desktop only) ──
+    const cursor     = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursor-ring');
+
+    if (window.innerWidth > 768) {
+      let rx = 0, ry = 0;
+      document.addEventListener('mousemove', e => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top  = e.clientY + 'px';
+        rx += (e.clientX - rx) * 0.15;
+        ry += (e.clientY - ry) * 0.15;
+      });
+      (function animRing() {
+        cursorRing.style.left = rx + 'px';
+        cursorRing.style.top  = ry + 'px';
+        requestAnimationFrame(animRing);
+      })();
+      document.querySelectorAll('a, button, .manga-card, .genre-card').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          cursor.style.width = '24px';
+          cursor.style.height = '24px';
+          cursorRing.style.width = '52px';
+          cursorRing.style.height = '52px';
+        });
+        el.addEventListener('mouseleave', () => {
+          cursor.style.width = '18px';
+          cursor.style.height = '18px';
+          cursorRing.style.width = '36px';
+          cursorRing.style.height = '36px';
+        });
+      });
+    }
+
+    // ── Jikan API (MyAnimeList public API) ──
+    const TYPES = { 'Manga': '📖', 'Novel': '📚', 'Manhwa': '🌸', 'Doujinshi': '✨' };
+
+    async function fetchMangas() {
+      try {
+        // Top manga from Jikan API
+        const res = await fetch('https://api.jikan.moe/v4/top/manga?limit=16&type=manga');
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        return data.data || [];
+      } catch(e) {
+        console.error('Jikan API:', e);
+        return null;
+      }
+    }
+
+    async function fetchSpotlight() {
+      try {
+        // Fetch a beloved manga for the spotlight (Berserk - id 2)
+        const res = await fetch('https://api.jikan.moe/v4/manga/11?fields=title,synopsis,score,rank,volumes,images');
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        return data.data;
+      } catch(e) {
+        return null;
+      }
+    }
+
+    function buildMangaCard(manga) {
+      const score = manga.score ? `★ ${manga.score}` : '★ N/A';
+      const imgUrl = manga.images?.jpg?.large_image_url || manga.images?.jpg?.image_url || '';
+      const genres = manga.genres?.slice(0,2).map(g => g.name).join(', ') || 'Manga';
+      const type   = manga.type || 'Manga';
+      const title  = manga.title || 'Sans titre';
+
+      return `
+        <div class="manga-card" data-scroll data-scroll-speed="${(Math.random()*1.2-0.6).toFixed(1)}">
+          <div class="manga-cover">
+            ${imgUrl
+              ? `<img src="${imgUrl}" alt="${title.replace(/"/g,'')}" loading="lazy" />`
+              : `<div style="width:100%;height:100%;background:linear-gradient(135deg,#FDC9DA,#FDBFD3);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif JP',serif;font-size:40px;color:rgba(255,255,255,0.3);">桜</div>`
+            }
+            <div class="manga-cover-overlay">
+              <div class="manga-read-btn">Lire maintenant ✿</div>
+            </div>
+            <div class="manga-score-badge">${score}</div>
+          </div>
+          <div class="manga-info">
+            <div class="manga-title">${title}</div>
+            <div class="manga-genre">${genres}</div>
+            <span class="manga-type-pill">${type}</span>
+          </div>
+        </div>`;
+    }
+
+    async function init() {
+      // Fetch mangas
+      const [mangas, spotlight] = await Promise.all([fetchMangas(), fetchSpotlight()]);
+
+      // Hide loading, show grid
+      document.getElementById('loading-grid').style.display = 'none';
+      const grid = document.getElementById('manga-grid');
+      grid.style.display = 'grid';
+
+      if (!mangas) {
+        grid.innerHTML = `<div class="manga-error"><div style="font-size:40px;">🌸</div><p>Impossible de charger les mangas.<br>Vérifie ta connexion internet.</p></div>`;
+      } else {
+        grid.innerHTML = mangas.map(buildMangaCard).join('');
+      }
+
+      // Spotlight
+      if (spotlight) {
+        document.getElementById('spotlight-title').textContent = spotlight.title || '–';
+        const synopsis = spotlight.synopsis
+          ? spotlight.synopsis.slice(0, 200) + '…'
+          : 'Un manga légendaire qui a marqué des générations de lecteurs.';
+        document.getElementById('spotlight-desc').textContent = synopsis;
+        document.getElementById('spotlight-score').textContent = spotlight.score || '–';
+        document.getElementById('spotlight-rank').textContent = spotlight.rank ? `#${spotlight.rank}` : '–';
+        document.getElementById('spotlight-vols').textContent = spotlight.volumes || '∞';
+
+        const coverEl = document.getElementById('spotlight-cover');
+        const imgUrl = spotlight.images?.jpg?.large_image_url || spotlight.images?.jpg?.image_url;
+        if (imgUrl) {
+          coverEl.innerHTML = `<img src="${imgUrl}" alt="${spotlight.title}" style="width:100%;aspect-ratio:3/4;object-fit:cover;" />`;
+        }
+      }
+
+      // Refresh locomotive after DOM changes
+      if (locomotiveScroll) {
+        setTimeout(() => locomotiveScroll.update(), 300);
+      }
+    }
+
+    init();
+
+    // Rebuild on resize
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(initLocomotiveScroll, 400);
+    });
+  </script>
+</body>
+</html>
